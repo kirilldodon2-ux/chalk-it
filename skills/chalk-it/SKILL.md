@@ -1,7 +1,12 @@
 ---
 name: chalk-it
-description: Turn any icon, text or picture into a chalk drawing or cutout on a web page, or into a transparent PNG. Use when asked for chalk, chalkboard, hand-drawn or sketched icons, lettering, stickers, underlines, rings and arrows in the browser. For a vector illustration drawn from scratch, or AI image generation, use another tool.
+description: Turn any icon, text or picture into a chalk drawing or cutout, on a web page or as a transparent PNG. Use when someone wants chalk, chalkboard, hand-drawn, handwritten or sketchy icons, lettering, menus, stickers or logos, or wants to circle, underline, strike out or point an arrow at something on a page, even if they do not say "chalk". Runs in the browser with no dependencies. Not for drawing a new illustration from scratch or for AI image generation.
 license: MIT
+compatibility: Works with any coding agent. The result needs a web page served over HTTP in a current browser.
+metadata:
+  author: Kirill Dodon
+  version: "1.0.0"
+  homepage: https://kirilldodon2-ux.github.io/chalk-it/
 ---
 
 # Chalk It
@@ -18,7 +23,7 @@ One call handles everything: `chalkIt(host, thing, options)`. The thing can be t
    - `cut`: a solid piece with a chalk contour around it, like a cutout.
 4. Set `color` from the page's palette. On a light page pass `ground: 'light'` for pictures, so chalk lands on the dark parts.
 5. Try three seeds and look at them at the real size. The same `seed` always gives the same drawing, so keep the number you chose.
-6. For a file instead of a page, open [the demo](index.html), or call `chalkPNG(drawing)`.
+6. For a file instead of a page, send the person to [the live demo](https://kirilldodon2-ux.github.io/chalk-it/), which has a Save PNG button, or call `chalkPNG(drawing)`.
 
 ```js
 import { chalkIt, chalkAround } from './src/chalk-it.js';
@@ -41,4 +46,4 @@ const unmount = chalkAround(document.querySelector('.price'), 'ring', { color: '
 - Turn on reduced motion: the drawing appears at once.
 - Give meaningful drawings a `label`. Decorative ones stay hidden from screen readers.
 - Remove a drawing with `drawing.remove()`, a mark with its `unmount()`.
-- Run [the browser checks](tests/check.cjs) after changing the source.
+- If you cannot open a browser, say that you have not seen the result.

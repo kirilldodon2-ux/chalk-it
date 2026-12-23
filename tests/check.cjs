@@ -41,7 +41,7 @@ const server = http.createServer((req, res) => {
       await page.close();
     };
     const module = async () => {
-      const { page, errors } = await open('examples/minimal.html');
+      const { page, errors } = await open('skills/chalk-it/examples/minimal.html');
       await page.waitForSelector('#picture canvas');
       const got = await page.evaluate(async () => {
         const m = await import('../src/chalk-it.js'), out = {}, host = document.createElement('div');

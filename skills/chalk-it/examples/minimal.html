@@ -13,7 +13,7 @@
   import { chalkIt } from '../src/chalk-it.js';
   const at = (id) => document.getElementById(id);
   await chalkIt(at('word'), 'open late');
-  await chalkIt(at('icon'), await (await fetch('../media/icons/cherry.svg')).text(), { finish: 'cut', color: '#ff9d88' });
-  await chalkIt(at('picture'), Object.assign(new Image(), { src: '../media/pear.webp' }), { finish: 'cut', label: 'A pear' });
+  await chalkIt(at('icon'), await (await fetch('./cherry.svg')).text(), { finish: 'cut', color: '#ff9d88' });
+  await chalkIt(at('picture'), Object.assign(new Image(), { src: './pear.webp' }), { finish: 'cut', label: 'A pear' });
 </script>
 </html>

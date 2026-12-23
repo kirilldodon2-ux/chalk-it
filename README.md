@@ -1,20 +1,58 @@
 # Chalk It
 
+**Turn any icon, text or picture into a chalk drawing or cutout.** A skill for Claude Code, Codex, Cursor and other AI agents, and a plain JavaScript module without one.
+
 ![Chalk It. A word, a pear, cherries and a cup drawn in chalk.](media/cover.png)
 
-Any icon, text or picture, in chalk. Give it an SVG, a word or a photo of a thing, and get a drawing or a cutout with a chalk line around it. It runs in the browser, with no dependencies, fonts or uploads. Works as a skill for AI agents and as a plain JavaScript module.
+**[Try it in your browser](https://kirilldodon2-ux.github.io/chalk-it/)**: type a word or drop in a picture, then save a transparent PNG. Files stay on your computer.
 
-Grown from the chalk marks in [the room of things](https://dodon.one/).
+## Install
 
-**[Try the live demo](https://kirilldodon2-ux.github.io/chalk-it/)** · [Agent instructions](SKILL.md) · [Minimal page](examples/minimal.html) · [Demo source](index.html) · [Browser checks](tests/check.cjs)
+```sh
+npx skills add kirilldodon2-ux/chalk-it
+```
 
-## Try it
+It needs Node 22 and asks which of your agents should get the skill. Then ask your agent:
 
-Open the [live demo](https://kirilldodon2-ux.github.io/chalk-it/). To run it locally, start `python3 -m http.server 8000 --bind 127.0.0.1` in this folder and open [localhost:8000](http://127.0.0.1:8000/). Type a word, drop in your own icon or picture, choose a stick and save a transparent PNG. Files stay in your browser.
+> Turn the icons on this page into chalk cutouts in our accent colour.
+
+> Make a transparent chalk sticker from this photo of a cup.
+
+> Circle the price in chalk, strike out the old one and point an arrow at the button.
+
+<details>
+<summary>Install without npx: Claude Code plugin, by hand, local models</summary>
+
+**Claude Code plugin**
+
+```
+/plugin marketplace add kirilldodon2-ux/chalk-it
+/plugin install chalk-it@chalk-it
+```
+
+**By hand.** Copy the [skills/chalk-it](skills/chalk-it) folder into your project:
+
+| Agent | Where |
+| --- | --- |
+| Claude Code | `.claude/skills/chalk-it/` |
+| Codex | `.agents/skills/chalk-it/` |
+| Cursor | `.agents/skills/chalk-it/` or `.cursor/skills/chalk-it/` |
+| Claude app | add `chalk-it.zip` from the [latest release](https://github.com/kirilldodon2-ux/chalk-it/releases/latest) in the skills settings |
+| Other agents with skills | the folder named in their documentation |
+| Local models and anything else | anywhere, then say "Read chalk-it/SKILL.md and follow it" |
+
+</details>
+
+## What it is good for
+
+- Stickers, covers and social posts from a photo of a thing or a logo.
+- Menus, price lists and "new today" notes for cafés, bars and shops.
+- Rings, underlines and arrows on an ordinary page. The text stays real text.
+- One hand-drawn style for a set of mixed icons.
 
 ## Three finishes
 
-![The same icon and pear as line, shade and cut.](media/finishes.png)
+![An icon and a picture of a pear, then both in line, shade and cut.](media/finishes.png)
 
 | Finish | Icon | Picture | Text |
 | --- | --- | --- | --- |
@@ -22,9 +60,9 @@ Open the [live demo](https://kirilldodon2-ux.github.io/chalk-it/). To run it loc
 | `shade` | outline and rubbed tone | tone | your page's font, chalked |
 | `cut` | solid with a contour | tone with a contour | your page's font with a contour |
 
-## Use it
+## Use it without an agent
 
-Copy the [src](src) folder.
+Copy the [src](skills/chalk-it/src) folder. There is no build step and nothing to install. [Minimal page](skills/chalk-it/examples/minimal.html).
 
 ```html
 <link rel="stylesheet" href="./src/chalk-it.css">
@@ -54,26 +92,6 @@ Also in the module:
 - `chalkMark(host, { vb, lines, words })` draws your own lines and arrows.
 - `chalkPNG(drawing)` returns a transparent PNG.
 
-## Use it with an agent
-
-It follows the open [Agent Skills format](https://agentskills.io/specification): one folder with a `SKILL.md`. From your project's root:
-
-```sh
-git clone --depth 1 https://github.com/kirilldodon2-ux/chalk-it.git .agents/skills/chalk-it
-```
-
-Change the last path for your agent:
-
-| Agent | Where |
-| --- | --- |
-| Claude Code | `.claude/skills/chalk-it/` |
-| Codex | `.agents/skills/chalk-it/` |
-| Cursor | `.agents/skills/chalk-it/` or `.cursor/skills/chalk-it/` |
-| Other clients with skills | the folder named in their documentation |
-| Local models and anything else | keep the folder in the project and start with "Read chalk-it/AGENTS.md" |
-
-> Use chalk-it. Turn the three icons on this page into chalk cutouts in our accent colour. Show me three seeds before you choose.
-
 ## Good to know
 
 - Handwriting covers lowercase Latin and Cyrillic for English, Russian, French, Romanian, German and Spanish. Other alphabets use your page's font.
@@ -90,4 +108,6 @@ node tests/check.cjs
 
 ## License
 
-The [MIT license](LICENSE) covers the code, documentation and sample icons. The pictures in `media/` are original demo artwork and are excluded from that grant.
+[MIT](LICENSE) for the code, documentation, sample icons and the pear. The cover images in `media/` are excluded.
+
+Grown from the chalk marks in [the room of things](https://dodon.one/) by Kirill Dodon. Also from the same place: [Morph Dock](https://github.com/kirilldodon2-ux/morph-dock), [Flip Cards](https://github.com/kirilldodon2-ux/dodon-flip-cards), [Concentric Border Radius](https://github.com/kirilldodon2-ux/concentric-border-radius).

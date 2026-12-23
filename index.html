@@ -16,8 +16,9 @@
 <meta property="og:image:height" content="960">
 <meta property="og:image:alt" content="Chalk It. A word, a pear, cherries and a cup drawn in chalk.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="./src/chalk-it.css">
+<link rel="icon" href="./skills/chalk-it/assets/icon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "Chalk It", "description": "Turn any icon, text or picture into a chalk drawing or cutout, on a web page or as a transparent PNG.", "url": "https://kirilldodon2-ux.github.io/chalk-it/", "codeRepository": "https://github.com/kirilldodon2-ux/chalk-it", "programmingLanguage": "JavaScript", "license": "https://opensource.org/license/mit", "image": "https://kirilldodon2-ux.github.io/chalk-it/media/cover.png", "author": {"@type": "Person", "name": "Kirill Dodon", "url": "https://dodon.one"}}</script>
+<link rel="stylesheet" href="./skills/chalk-it/src/chalk-it.css">
 <style>
   html, body { background: #23474a }
   body { margin: 0; color: #f6ead2; font: 400 19px/1.5 "Helvetica Neue", Helvetica, sans-serif }
@@ -73,11 +74,11 @@
     </ul>
     <div class="note" id="note"></div>
   </div>
-  <footer>MIT. Made by <a href="https://dodon.one/">dodon.one</a></footer>
+  <footer><a href="https://github.com/kirilldodon2-ux/chalk-it">Get the skill on GitHub</a>. MIT. Made by <a href="https://dodon.one/">dodon.one</a></footer>
 </div>
 <script type="module">
-  import { chalkIt, chalkMark, chalkAround, chalkPNG } from './src/chalk-it.js';
-  import { glyphWidth } from './src/glyphs.js';
+  import { chalkIt, chalkMark, chalkAround, chalkPNG } from './skills/chalk-it/src/chalk-it.js';
+  import { glyphWidth } from './skills/chalk-it/src/glyphs.js';
   const $ = (id) => document.getElementById(id);
   const sticks = { butter: '#ffe08a', coral: '#ff9d88', mint: '#9be0bd', sky: '#a9cfff', white: '#fff8e8' };
   const icons = Object.fromEntries(await Promise.all(['cherry', 'key', 'cup', 'plane'].map(async (n) => [n, await (await fetch(`./media/icons/${n}.svg`)).text()])));

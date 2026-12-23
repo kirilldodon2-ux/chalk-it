@@ -1,0 +1,7 @@
+interface:
+  display_name: "Chalk It"
+  short_description: "Any icon, text or picture as a chalk drawing or cutout"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
+  brand_color: "#23474a"
+  default_prompt: "Use $chalk-it to turn the icons on this page into chalk cutouts in our accent colour."

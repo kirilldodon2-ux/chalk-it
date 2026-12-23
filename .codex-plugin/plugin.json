@@ -1,0 +1,38 @@
+{
+  "name": "chalk-it",
+  "version": "1.0.0",
+  "description": "Turn any icon, text or picture into a chalk drawing or cutout, on a web page or as a transparent PNG.",
+  "author": {
+    "name": "Kirill Dodon",
+    "url": "https://dodon.one"
+  },
+  "homepage": "https://kirilldodon2-ux.github.io/chalk-it/",
+  "repository": "https://github.com/kirilldodon2-ux/chalk-it",
+  "license": "MIT",
+  "keywords": [
+    "chalk",
+    "chalkboard",
+    "hand-drawn",
+    "handwriting",
+    "icons",
+    "stickers",
+    "svg",
+    "canvas",
+    "web-design"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Chalk It",
+    "shortDescription": "Any icon, text or picture as a chalk drawing or cutout",
+    "longDescription": "Turn any icon, text or picture into a chalk drawing or cutout, on a web page or as a transparent PNG. Runs in the browser with no dependencies and no uploads.",
+    "developerName": "Kirill Dodon",
+    "category": "Design",
+    "capabilities": [],
+    "websiteURL": "https://kirilldodon2-ux.github.io/chalk-it/",
+    "defaultPrompt": [
+      "Turn the icons on this page into chalk cutouts in our accent colour.",
+      "Make a transparent chalk sticker from this photo of a cup.",
+      "Circle the price in chalk and strike out the old one."
+    ]
+  }
+}
