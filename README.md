@@ -2,7 +2,7 @@
 
 **Turn any icon, text or picture into a chalk drawing or cutout.** A skill for Claude Code, Codex, Cursor and other AI agents, and a plain JavaScript module without one.
 
-![Chalk It. A word, a pear, cherries and a cup drawn in chalk.](media/cover.png)
+![Chalk It at work: a pear, a cup and the words open late turn into chalk, a price gets a chalk ring, then the title and the install command.](media/chalk-it.gif)
 
 **[Try it in your browser](https://kirilldodon2-ux.github.io/chalk-it/)**: type a word or drop in a picture, then save a transparent PNG. Files stay on your computer.
 
@@ -108,6 +108,6 @@ node tests/check.cjs
 
 ## License
 
-[MIT](LICENSE) for the code, documentation, sample icons and the pear. The cover images in `media/` are excluded.
+[MIT](LICENSE) for the code, documentation, sample icons and the pear. The cover images and the film in `media/` are excluded.
 
 Grown from the chalk marks in [the room of things](https://dodon.one/) by Kirill Dodon. Also from the same place: [Morph Dock](https://github.com/kirilldodon2-ux/morph-dock), [Flip Cards](https://github.com/kirilldodon2-ux/dodon-flip-cards), [Concentric Border Radius](https://github.com/kirilldodon2-ux/concentric-border-radius).
