@@ -1,0 +1,11 @@
+.chalk-it-defs { position:absolute; width:0; height:0; overflow:hidden }
+.chalk-it { display:block; width:100%; height:auto; overflow:visible; pointer-events:none }
+.chalk-it .solid { opacity:0; transition:opacity .5s var(--dl,0ms) }
+.chalk-it.drawn .solid { opacity:1 }
+canvas.chalk-it { clip-path:inset(0 100% 0 0); transition:clip-path .9s cubic-bezier(.45,.05,.3,1) }
+canvas.chalk-it.drawn { clip-path:inset(0) }
+canvas.chalk-it.instant, .chalk-it.instant .solid { transition:none }
+.chalk-it path { stroke-dasharray:1 1.05; stroke-dashoffset:1.02; transition:stroke-dashoffset var(--du,.85s) cubic-bezier(.45,.05,.3,1) var(--dl,0ms) }
+.chalk-it.drawn path { stroke-dashoffset:0 }
+.chalk-it.instant path { transition:none }
+@media(prefers-reduced-motion: reduce){.chalk-it path { transition:none; stroke-dashoffset:0 } canvas.chalk-it, .chalk-it .solid { transition:none }}

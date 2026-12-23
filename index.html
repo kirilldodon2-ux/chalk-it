@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chalk It: any icon, text or picture in chalk</title>
+<meta name="description" content="Turn icons, text and pictures into chalk drawings and cutouts in the browser.">
+<meta name="theme-color" content="#23474a">
+<link rel="canonical" href="https://kirilldodon2-ux.github.io/chalk-it/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dodon Web Skills">
+<meta property="og:title" content="Chalk It">
+<meta property="og:description" content="Turn icons, text and pictures into chalk drawings and cutouts in the browser.">
+<meta property="og:url" content="https://kirilldodon2-ux.github.io/chalk-it/">
+<meta property="og:image" content="https://kirilldodon2-ux.github.io/chalk-it/media/cover.png">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="960">
+<meta property="og:image:alt" content="Chalk It. A word, a pear, cherries and a cup drawn in chalk.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./src/chalk-it.css">
+<style>
+  html, body { background: #23474a }
+  body { margin: 0; color: #f6ead2; font: 400 19px/1.5 "Helvetica Neue", Helvetica, sans-serif }
+  h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .board { box-sizing: border-box; min-height: 88svh; display: grid; grid-template-rows: 1fr auto auto; padding: clamp(18px, 4vw, 56px) }
+  #words { display: grid; place-items: center; font-weight: 800 }
+  .sheet { width: min(100%, 50svh, 520px) } .sheet.wide { width: min(100%, 900px) }
+  .sheet .chalk-it { max-height: 58svh; margin: 0 auto } .sheet canvas.chalk-it { width: auto; max-width: 100% }
+  .things, .finish { display: flex; gap: 6px }
+  .things button { width: 58px; height: 58px; padding: 12px; border-radius: 18px } .things :is(svg, img) { display: block; width: 100%; height: 100%; border-radius: 8px; object-fit: cover }
+  .finish button { padding-inline: 18px }
+  [aria-pressed=true]:is(.things button, .finish button) { background: #f6ead2; color: #1b3335 }
+  .file { flex: 0 0 auto !important; position: relative; padding: 16px 22px; border-radius: 999px; background: #1a3638; font-weight: 700; cursor: pointer }
+  .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0 } .file:has(:focus-visible) { outline: 3px solid #ffb09b; outline-offset: 4px }
+  .tools { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center }
+  .tools .own { flex: 1 1 220px; max-width: 340px }
+  .tools input[type=text] { box-sizing: border-box; width: 100%; padding: 16px 24px; border: 0; border-radius: 999px; background: #f6ead2; color: #1b3335; font: inherit; font-size: 20px }
+  button { padding: 16px 22px; border: 0; border-radius: 999px; background: #1a3638; color: #f6ead2; font: inherit; font-weight: 700; cursor: pointer }
+  .sticks { display: flex; gap: 6px }
+  .sticks button { width: 48px; height: 48px; padding: 0; border-radius: 16px; background: var(--c) }
+  .sticks button[aria-pressed=true] { transform: translateY(-7px) rotate(-6deg) }
+  :is(button, input, a):focus-visible { outline: 3px solid #ffb09b; outline-offset: 4px }
+  #message { min-height: 1.5em; margin: 14px 0 0; text-align: center }
+  .paper { background: #f6ead2; color: #1b3335; padding: clamp(56px, 9vw, 120px) clamp(24px, 6vw, 80px) }
+  .menu { max-width: 720px; margin: 0 auto }
+  .menu h2 { display: inline-block; margin: 0 0 40px; font-size: clamp(44px, 8vw, 92px); line-height: 1; letter-spacing: -.045em }
+  .menu ul { list-style: none; margin: 0; padding: 0; font-size: clamp(24px, 3.6vw, 38px); line-height: 1.9; letter-spacing: -.02em }
+  .menu li { display: flex; justify-content: space-between; gap: 20px }
+  .note { width: 9.5em; margin: .1em 0 0 4.6em; font-size: clamp(24px, 3.6vw, 38px) }
+  footer { max-width: 720px; margin: 64px auto 0 } a { color: inherit; text-underline-offset: 4px }
+</style>
+<h1>Chalk It</h1>
+<div class="board" id="board">
+  <div id="words"></div>
+  <form class="tools" id="tools">
+    <div class="things" role="group" aria-label="Chalk a sample" id="things"></div>
+    <label class="own"><input type="text" id="text" value="chalk it" maxlength="60" aria-label="Your words" autocomplete="off"></label>
+    <label class="file"><input type="file" id="file" accept="image/*,.svg"><span>Your picture or icon</span></label>
+    <div class="sticks" role="group" aria-label="Chalk colour" id="sticks"></div>
+    <div class="finish" role="group" aria-label="Finish" id="finish"></div>
+    <button type="button" id="save">Save PNG</button>
+  </form>
+  <p id="message" role="status">Files stay in your browser.</p>
+</div>
+<div class="paper">
+  <div class="menu">
+    <h2 id="today">Today</h2>
+    <ul>
+      <li><span>Tomato soup</span><span>6</span></li>
+      <li><span>Mint tea</span><span>3</span></li>
+      <li><span id="gone">Pear tart</span><span>7</span></li>
+      <li><span id="cake">Lemon cake</span><span>5</span></li>
+    </ul>
+    <div class="note" id="note"></div>
+  </div>
+  <footer>MIT. Made by <a href="https://dodon.one/">dodon.one</a></footer>
+</div>
+<script type="module">
+  import { chalkIt, chalkMark, chalkAround, chalkPNG } from './src/chalk-it.js';
+  import { glyphWidth } from './src/glyphs.js';
+  const $ = (id) => document.getElementById(id);
+  const sticks = { butter: '#ffe08a', coral: '#ff9d88', mint: '#9be0bd', sky: '#a9cfff', white: '#fff8e8' };
+  const icons = Object.fromEntries(await Promise.all(['cherry', 'key', 'cup', 'plane'].map(async (n) => [n, await (await fetch(`./media/icons/${n}.svg`)).text()])));
+  const pear = Object.assign(new Image(), { src: './media/pear.webp' });
+  let thing = 'chalk it', color = sticks.butter, finish = 'cut', seed = 5, turn = 0;
+
+  // Long lines are broken between words, so the letters stay big on a phone.
+  const wrap = (text) => {
+    const most = innerWidth < 700 ? 3.4 : 7, out = [''];
+    for (const word of text.trim().split(/\s+/)) {
+      const longer = out.at(-1) ? `${out.at(-1)} ${word}` : word;
+      if (out.at(-1) && glyphWidth(longer, .05) > most) out.push(word); else out[out.length - 1] = longer;
+    }
+    return out.join('\n');
+  };
+  const draw = async () => {
+    const mine = ++turn, words = typeof thing === 'string' && !thing.includes('<svg');
+    if (words && !thing.trim()) return $('words').replaceChildren();
+    const sheet = document.createElement('div');
+    sheet.className = words ? 'sheet wide' : 'sheet';
+    $('words').append(sheet); // on the page first, so the letters take the page's font
+    try {
+      const drawn = await chalkIt(sheet, words ? wrap(thing) : thing, { color, seed, finish, label: words ? thing : 'Chalk drawing', ...(thing === pear || thing instanceof File ? { size: 900 } : {}) });
+      if (mine === turn) { $('words').replaceChildren(sheet); $('message').textContent = 'Files stay in your browser.'; }
+      else sheet.remove();
+    } catch (error) { sheet.remove(); if (mine === turn) $('message').textContent = `This one did not work. ${error.message.replace('chalk-it: ', '')}`; }
+  };
+  const choice = (host, items, first, pick) => {
+    for (const [name, fill] of items) {
+      const b = document.createElement('button');
+      b.type = 'button'; fill(b, name); b.setAttribute('aria-pressed', String(name === first));
+      b.onclick = () => { for (const other of host.children) other.setAttribute('aria-pressed', String(other === b)); pick(name); draw(); };
+      host.append(b);
+    }
+  };
+  const samples = [...Object.keys(icons), 'pear'];
+  const unpress = () => { for (const b of $('things').children) b.setAttribute('aria-pressed', 'false'); };
+  choice($('things'), samples.map((n) => [n, (b) => { b.ariaLabel = n; if (n === 'pear') { const small = pear.cloneNode(); small.alt = ''; b.append(small); } else b.innerHTML = icons[n]; }]), '', (n) => { seed++; thing = n === 'pear' ? pear : icons[n]; });
+  choice($('sticks'), Object.entries(sticks).map(([n, v]) => [n, (b) => { b.ariaLabel = n; b.style.setProperty('--c', v); }]), 'butter', (n) => { color = sticks[n]; });
+  choice($('finish'), ['line', 'shade', 'cut'].map((n) => [n, (b) => { b.textContent = n; }]), 'cut', (n) => { finish = n; });
+  $('tools').addEventListener('submit', (e) => { e.preventDefault(); seed++; thing = $('text').value; unpress(); draw(); });
+  let typing; $('text').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => { thing = $('text').value; unpress(); draw(); }, 350); });
+  $('file').addEventListener('change', () => { if ($('file').files[0]) { thing = $('file').files[0]; unpress(); draw(); } });
+  $('save').onclick = async () => {
+    const drawing = $('words').querySelector('.chalk-it');
+    if (!drawing) return;
+    const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(await chalkPNG(drawing)), download: 'chalk-it.png' });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+  };
+  let width = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; draw(); } });
+  draw();
+
+  // Marks on ordinary HTML, drawn when the menu comes into view.
+  new IntersectionObserver((entries, watch) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    watch.disconnect();
+    chalkAround($('today'), 'underline', { color: '#d9573f', width: 7, pad: 10, seed: 3 });
+    chalkAround($('cake'), 'ring', { color: '#d9573f', width: 5, pad: 16, seed: 4 });
+    chalkAround($('gone'), 'strike', { color: '#2f7d86', width: 5, pad: 10, seed: 9 });
+    chalkMark($('note'), { arrow: true, vb: [430, 190], color: '#d9573f', width: 5, seed: 2,
+      words: { value: 'the last slice', x: 60, y: 160, size: 62 }, lines: [[[70, 92], [38, 62], [30, 20]]] });
+  }, { threshold: .35 }).observe(document.querySelector('.menu'));
+</script>
+</html>

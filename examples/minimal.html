@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chalk It: minimal page</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../src/chalk-it.css">
+<style>body { margin: 40px; background: #23474a; color: #ffe08a; font: 700 20px/1.4 sans-serif } div { width: 260px; margin-bottom: 32px }</style>
+<div id="word"></div>
+<div id="icon"></div>
+<div id="picture"></div>
+<script type="module">
+  import { chalkIt } from '../src/chalk-it.js';
+  const at = (id) => document.getElementById(id);
+  await chalkIt(at('word'), 'open late');
+  await chalkIt(at('icon'), await (await fetch('../media/icons/cherry.svg')).text(), { finish: 'cut', color: '#ff9d88' });
+  await chalkIt(at('picture'), Object.assign(new Image(), { src: '../media/pear.webp' }), { finish: 'cut', label: 'A pear' });
+</script>
+</html>
