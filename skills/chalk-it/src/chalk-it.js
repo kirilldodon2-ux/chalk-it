@@ -171,25 +171,40 @@ const SHAPES = {
   },
 };
 
+// A drawing inside one of these is never shown: it goes right after them instead.
+const CLOSED = 'img, svg, video, canvas, iframe, object, embed, input, textarea, select, progress, meter, hr';
+
 /** Mark an element with a 'ring', 'underline' or 'strike'. Follows its size. Returns unmount(). */
 export function chalkAround(target, shape = 'ring', { pad = 12, seed = 7, width = 4, ...options } = {}) {
   if (!SHAPES[shape]) throw new Error(`chalk-it: unknown shape "${shape}"`);
   let svg = null, seen = '';
-  const before = target.style.position;
-  if (getComputedStyle(target).position === 'static') target.style.position = 'relative';
+  const before = target.style.position, beside = target.matches(CLOSED);
+  if (!beside && getComputedStyle(target).position === 'static') target.style.position = 'relative';
+  const place = () => {
+    if (!beside) { if (svg.parentNode !== target) target.append(svg); return; } // new text in the element wipes the mark: put it back
+    if (svg.parentNode !== target.parentNode) target.after(svg);
+    // Nobody knows what the drawing is positioned from here, so measure: its middle goes to the middle of the target.
+    const a = svg.getBoundingClientRect(), b = target.getBoundingClientRect(), zoom = a.width / parseFloat(svg.style.width) || 1;
+    svg.style.left = `${parseFloat(svg.style.left) + (b.left + b.width / 2 - a.left - a.width / 2) / zoom}px`;
+    svg.style.top = `${parseFloat(svg.style.top) + (b.top + b.height / 2 - a.top - a.height / 2) / zoom}px`;
+  };
   const draw = () => {
-    const w = target.offsetWidth, h = target.offsetHeight, now = `${w}x${h}`;
-    if (!w || !h) return;
-    if (now === seen) { if (svg.parentNode !== target) target.append(svg); return; } // new text in the element wipes the mark: put it back
-    const again = Boolean(svg);
-    seen = now;
-    svg?.remove();
-    svg = chalkMark(target, { arrow: false, ...options, width, seed, instant: again || options.instant, vb: [w + pad * 2, h + pad * 2],
-      lines: SHAPES[shape](w, h, pad, rng(seed)), css: { position: 'absolute', left: `${-pad}px`, top: `${-pad}px`, width: `${w + pad * 2}px`, height: `${h + pad * 2}px`, maxWidth: 'none', maxHeight: 'none', margin: '0' } });
+    const box = beside && !target.offsetWidth ? target.getBoundingClientRect() : null; // an <svg> has no offsetWidth
+    const w = box ? Math.round(box.width) : target.offsetWidth, h = box ? Math.round(box.height) : target.offsetHeight, now = `${w}x${h}`;
+    if (!w || !h) { if (beside) { svg?.remove(); seen = ''; } return; }
+    if (now !== seen) {
+      const again = Boolean(svg);
+      seen = now;
+      svg?.remove();
+      svg = chalkMark(target, { arrow: false, ...options, width, seed, instant: again || options.instant, vb: [w + pad * 2, h + pad * 2],
+        lines: SHAPES[shape](w, h, pad, rng(seed)), css: { position: 'absolute', left: `${-pad}px`, top: `${-pad}px`, width: `${w + pad * 2}px`, height: `${h + pad * 2}px`, maxWidth: 'none', maxHeight: 'none', margin: '0' } });
+    }
+    place();
   };
   const watch = new ResizeObserver(draw), wiped = new MutationObserver(draw);
   watch.observe(target);
-  wiped.observe(target, { childList: true });
+  if (!beside) wiped.observe(target, { childList: true });
+  else for (const el of new Set([target.parentElement, target.offsetParent])) if (el) watch.observe(el); // a photo moves when these change
   draw();
   return function unmount() { watch.disconnect(); wiped.disconnect(); svg?.remove(); svg = null; target.style.position = before; };
 }

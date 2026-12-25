@@ -18,6 +18,22 @@ const helpers = `
   const around = async (el = host) => { const off = m.chalkAround(el, 'ring', { instant: true }); await soon(); return off; };`;
 
 const cases = {
+  'ring around a photo': { html: photo, want: ['around', 'around', 'no ring', 'around', 0], run: `
+    await host.decode(); const off = await around(), seen = [ring()];
+    document.getElementById('box').insertAdjacentHTML('afterbegin', '<b style="display:block;height:70px">late</b>'); await soon(); seen.push(ring());
+    host.style.display = 'none'; await soon(); seen.push(ring());
+    host.style.display = ''; await soon(); seen.push(ring());
+    off(); return [...seen, document.querySelectorAll('svg.chalk-it').length];` },
+  'ring around a photo before it has loaded': { html: '<p id="box"></p>', want: 'around', run: `
+    const late = Object.assign(new Image(), { id: 'late' }); document.getElementById('box').append(late); await around(late); late.src = '/media/pear.webp'; await late.decode(); await soon(); return ring(late);` },
+  'ring around a photo in a turned, scaled and scrolled block': { html: `<div style="height:900px"></div><div style="position:relative;padding:30px;transform:scale(.5) translate(40px,10px)">${photo}</div><div style="height:900px"></div>`, css: '#host { rotate: 6deg }', want: ['around', 'around'], run: `
+    await host.decode(); scrollTo(0, 700); await around(); const seen = [ring()]; scrollTo(0, 500); await soon(); return [...seen, ring()];` },
+  'ring around an icon and a text field': { html: '<svg id="icon" viewBox="0 0 24 24" width="48" height="48"><path d="M4 4h16v16H4z"/></svg><p><input id="field" value="42"></p>', want: ['around', 'around'], run: `
+    const seen = []; for (const id of ['icon', 'field']) { const el = document.getElementById(id), off = await around(el); seen.push(ring(el)); off(); } return seen;` },
+  'two marks on one photo': { html: photo, want: { both: 2, still: true, left: 1 }, run: `
+    await host.decode(); const off = m.chalkAround(host, 'ring'), all = () => [...document.querySelectorAll('svg.chalk-it')]; m.chalkAround(host, 'underline');
+    let still = false; for (let i = 0; i < 20 && !still; i++) { await soon(); still = all().length === 2 && all().every((svg) => svg.getAnimations({ subtree: true }).length > 0); }
+    const both = all().length; off(); return { both, still, left: all().length };` },
   'ring on a site with svg { max-width: 100% }': { html: price, css: 'img, svg, video, canvas { display: block; max-width: 100%; max-height: 100% }', want: 'around', run: 'await around(); return ring();' },
   'ring after the text inside changed': { html: price, css: '#host { display: inline-block; width: 120px }', want: ['around', 1, 0], run: `
     const off = await around(); host.textContent = 'price 20'; await soon(); const seen = [ring(), document.querySelectorAll('svg.chalk-it').length];
