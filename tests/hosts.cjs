@@ -18,6 +18,11 @@ const helpers = `
   const around = async (el = host) => { const off = m.chalkAround(el, 'ring', { instant: true }); await soon(); return off; };`;
 
 const cases = {
+  'letters on a site that paints svg paths': { css: '.post svg path { fill: currentColor; stroke: red; stroke-width: 1px }', html: '<div class="post"><div id="host" style="width:240px"></div></div>', want: ['none', 'rgb(1, 2, 3)', '4'], run: `
+    const css = getComputedStyle((await m.chalkIt(host, 'open', { color: 'rgb(1, 2, 3)' })).querySelector('path')); return [css.fill, css.stroke, String(parseFloat(css.strokeWidth))];` },
+  'cutout on a site that paints svg shapes': { css: 'svg :is(path, rect, circle) { fill: red; stroke: red }', want: ['rgb(255, 255, 255)', 'rgb(0, 0, 0)', 'rgb(1, 2, 3)'], run: `
+    const svg = await m.chalkIt(host, '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>', { finish: 'cut', color: 'rgb(1, 2, 3)' });
+    return ['mask rect', 'mask circle', '.solid circle'].map((s) => getComputedStyle(svg.querySelector(s)).fill);` },
   'import where there is no page (server, worker)': { want: 'ok', run: `
     const code = 'import(' + JSON.stringify(location.origin + '/skills/chalk-it/src/chalk-it.js') + ').then(() => postMessage("ok"), (e) => postMessage(e.message))';
     return new Promise((done) => { new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })), { type: 'module' }).onmessage = (e) => done(e.data); });` },

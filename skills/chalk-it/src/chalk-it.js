@@ -56,6 +56,9 @@ function wobble(pts, amp, r, pace = 1) {
 }
 const d = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('');
 
+// Paint goes inline: a page rule such as `svg path { fill: currentColor }` beats SVG attributes.
+const paintOn = (el, styles) => { for (const [key, value] of Object.entries(styles)) el.style.setProperty(key, value); };
+
 function stroke(g, pts, color, w, r, delay, dur, pace) {
   const dense = wobble(catmull(pts, pts.length > 6 ? 5 : 12), Math.min(w * 0.22, 1.1), r, pace);
   // two passes: the body, then a thinner, lighter drag that leaves the grain uneven
@@ -64,12 +67,7 @@ function stroke(g, pts, color, w, r, delay, dur, pace) {
     const shifted = off ? dense.map(([x, y]) => [x + (r() - 0.5) * off, y + off * 0.6]) : dense;
     p.setAttribute('d', d(shifted));
     p.setAttribute('pathLength', '1');
-    p.setAttribute('fill', 'none');
-    p.setAttribute('stroke', k ? '#ffffff' : color);
-    p.setAttribute('stroke-opacity', String(k ? 0.2 : op));
-    p.setAttribute('stroke-width', sw.toFixed(2));
-    p.setAttribute('stroke-linecap', 'round');
-    p.setAttribute('stroke-linejoin', 'round');
+    paintOn(p, { fill: 'none', stroke: k ? '#ffffff' : color, 'stroke-opacity': k ? 0.2 : op, 'stroke-width': sw.toFixed(2), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
     p.style.setProperty('--dl', `${delay}ms`);
     if (dur) p.style.setProperty('--du', `${dur}ms`);
     g.appendChild(p);
@@ -274,7 +272,7 @@ export function chalkIcon(host, icon, { finish = 'shade', color = 'currentColor'
         const body = el.cloneNode();
         body.setAttribute('transform', `matrix(${Object.values(matrix).join(' ')})`);
         if (solid) {
-          body.setAttribute('class', 'solid'); body.setAttribute('fill', color); body.setAttribute('fill-rule', rule);
+          body.setAttribute('class', 'solid'); paintOn(body, { fill: color, 'fill-rule': rule, stroke: 'none' });
           g.appendChild(body);
         } else {
           const id = `chalk-it-clip-${++clips}`, clip = document.createElementNS(NS, 'clipPath'), rub = document.createElementNS(NS, 'g');
@@ -299,12 +297,13 @@ function contour(g, pieces, color, box, delay) {
   const id = `chalk-it-cut-${++clips}`, mask = document.createElementNS(NS, 'mask'), line = document.createElementNS(NS, 'g');
   const all = (grow, ink) => pieces.map(({ el, matrix, filled, thick, scale }) => {
     const copy = el.cloneNode();
-    for (const [key, value] of Object.entries({ transform: `matrix(${Object.values(matrix).join(' ')})`, fill: filled ? ink : 'none', stroke: ink,
-      'stroke-width': (thick + grow * 2) / scale, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' })) copy.setAttribute(key, value);
+    copy.setAttribute('transform', `matrix(${Object.values(matrix).join(' ')})`);
+    paintOn(copy, { fill: filled ? ink : 'none', stroke: ink, 'stroke-width': (thick + grow * 2) / scale, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
     return copy;
   });
   const sheet = document.createElementNS(NS, 'rect');
-  for (const [key, value] of Object.entries({ width: box[2], height: box[3], fill: '#fff' })) sheet.setAttribute(key, value);
+  sheet.setAttribute('width', box[2]); sheet.setAttribute('height', box[3]);
+  paintOn(sheet, { fill: '#fff', stroke: 'none' });
   mask.id = id; mask.setAttribute('maskUnits', 'userSpaceOnUse');
   for (const [key, value] of Object.entries({ x: 0, y: 0, width: box[2], height: box[3] })) mask.setAttribute(key, value);
   mask.append(sheet, ...all(10, '#000'));
