@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "chalk-it",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Turn any icon, text or picture into a chalk drawing or cutout, on a web page or as a transparent PNG.",
       "author": {
         "name": "Kirill Dodon",

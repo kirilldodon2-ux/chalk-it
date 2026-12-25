@@ -89,7 +89,7 @@ The second argument can be text, an `<svg>` element or its source, an `<img>`, a
 
 Also in the module:
 
-- `chalkAround(element, 'ring' | 'underline' | 'strike')` marks something already on the page, follows its size, and returns `unmount()`.
+- `chalkAround(element, 'ring' | 'underline' | 'strike')` marks something already on the page, photos and form fields too, follows its size, and returns `unmount()`. In a strip that scrolls sideways, give the strip `position: relative`.
 - `chalkMark(host, { vb, lines, words })` draws your own lines and arrows.
 - `chalkPNG(drawing)` returns a transparent PNG.
 
@@ -97,7 +97,7 @@ Also in the module:
 
 - Handwriting covers lowercase Latin and Cyrillic for English, Russian, French, Romanian, German and Spanish. Other alphabets use your page's font.
 - A picture is cut out by its transparency or by an even background. It does not recognise objects on a busy one.
-- Icons need real shapes. `<use>`, SVG text, gradients and inner clips are not read.
+- Icons need real shapes. Fills and strokes set by classes or a `<style>` are read. `<use>`, SVG text, gradients and inner clips are not.
 - Use pictures and logos you have the right to change.
 
 ## Checks

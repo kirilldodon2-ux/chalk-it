@@ -5,7 +5,7 @@ license: MIT
 compatibility: Works with any coding agent. The result needs a web page served over HTTP in a current browser.
 metadata:
   author: Kirill Dodon
-  version: "1.0.0"
+  version: "1.0.1"
   homepage: https://kirilldodon2-ux.github.io/chalk-it/
 ---
 
@@ -34,10 +34,10 @@ const unmount = chalkAround(document.querySelector('.price'), 'ring', { color: '
 ## Know the limits
 
 - The hand writes lowercase Latin and Cyrillic: English, Russian, French, Romanian, German and Spanish. Any other alphabet uses the host's own font, as do `shade` and `cut`.
-- Icons need real shapes. Expand `<use>` and turn SVG text into paths first. Gradients, filters and inner clips are ignored.
+- Icons need real shapes. Expand `<use>` and turn SVG text into paths first. Fills and strokes set by classes or a `<style>` are read. Gradients, filters and inner clips are ignored.
 - A picture is cut out by its transparency, or by an even background. With a busy background, remove it first or accept a full rectangle.
 - Pictures from another site need CORS headers.
-- Do not chalk over a person's face. For portraits, draw around the photo with `chalkAround`.
+- Do not chalk over a person's face. For portraits, draw around the photo with `chalkAround`. In a strip that scrolls sideways, give the strip `position: relative`, so the ring moves with the photo.
 - Chalk is texture. Keep long text, prices and buttons as ordinary HTML.
 
 ## Check the result
