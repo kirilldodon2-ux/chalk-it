@@ -184,7 +184,7 @@ export function chalkAround(target, shape = 'ring', { pad = 12, seed = 7, width 
     seen = now;
     svg?.remove();
     svg = chalkMark(target, { arrow: false, ...options, width, seed, instant: again || options.instant, vb: [w + pad * 2, h + pad * 2],
-      lines: SHAPES[shape](w, h, pad, rng(seed)), css: { position: 'absolute', left: `${-pad}px`, top: `${-pad}px`, width: `${w + pad * 2}px`, height: `${h + pad * 2}px` } });
+      lines: SHAPES[shape](w, h, pad, rng(seed)), css: { position: 'absolute', left: `${-pad}px`, top: `${-pad}px`, width: `${w + pad * 2}px`, height: `${h + pad * 2}px`, maxWidth: 'none', maxHeight: 'none', margin: '0' } });
   };
   const watch = new ResizeObserver(draw);
   watch.observe(target);
