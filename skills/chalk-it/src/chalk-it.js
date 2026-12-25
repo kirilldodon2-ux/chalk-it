@@ -194,7 +194,16 @@ export function chalkAround(target, shape = 'ring', { pad = 12, seed = 7, width 
 
 const DRAWN = new Set(['path', 'line', 'polyline', 'polygon', 'rect', 'circle', 'ellipse']);
 const GEOMETRY = ['d', 'points', 'x', 'y', 'width', 'height', 'rx', 'ry', 'cx', 'cy', 'r', 'x1', 'y1', 'x2', 'y2', 'transform'];
-const paint = (el, key) => el.style?.getPropertyValue(key) || el.getAttribute(key);
+
+// How an icon is painted. One that stands on the page wears the page's styles. One from a file may carry its own <style>:
+// its rules are only read, in a sheet no page uses, so they neither restyle the page nor load anything.
+function painter(root) {
+  if (root.isConnected && root.ownerDocument.defaultView) return (el, key) => getComputedStyle(el).getPropertyValue(key);
+  const text = Array.from(root.querySelectorAll('style'), (el) => el.textContent).join('\n'), sheet = text && new CSSStyleSheet();
+  if (sheet) sheet.replaceSync(text);
+  const rules = sheet ? [...sheet.cssRules].filter((rule) => rule.selectorText).reverse() : []; // the last matching rule wins
+  return (el, key) => el.style?.getPropertyValue(key) || rules.find((rule) => rule.style.getPropertyValue(key) && el.matches(rule.selectorText))?.style.getPropertyValue(key) || el.getAttribute(key);
+}
 
 // Copies geometry only: scripts, styles, links and event handlers in the source never reach the page.
 function readIcon(source) {
@@ -204,7 +213,7 @@ function readIcon(source) {
     root = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
   }
   if (root?.localName !== 'svg') throw new Error('chalk-it: this is not an SVG icon');
-  const number = (key) => parseFloat(root.getAttribute(key)) || 24;
+  const paint = painter(root), number = (key) => parseFloat(root.getAttribute(key)) || 24;
   const box = (root.getAttribute('viewBox') || `0 0 ${number('width')} ${number('height')}`).trim().split(/[\s,]+/).map(Number);
   const probe = document.createElementNS(NS, 'svg'), shapes = [];
   probe.setAttribute('viewBox', box.join(' '));
