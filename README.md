@@ -1,6 +1,6 @@
 # Chalk It
 
-**Turn any icon, text or picture into a chalk drawing or cutout.** A skill for Claude Code, Codex, Cursor and other AI agents, and a plain JavaScript module without one.
+**Turn any icon, text or picture into a chalk drawing or cutout.** A skill for Claude Code, Codex, Cursor, Antigravity, Copilot, Gemini CLI and other AI agents, and a plain JavaScript module without one.
 
 ![Chalk It at work: a pear, a cup and the words open late turn into chalk, a price gets a chalk ring, then the title and the install command.](media/chalk-it.gif)
 
@@ -37,6 +37,7 @@ It needs Node 22 and asks which of your agents should get the skill. Then ask yo
 | Claude Code | `.claude/skills/chalk-it/` |
 | Codex | `.agents/skills/chalk-it/` |
 | Cursor | `.agents/skills/chalk-it/` or `.cursor/skills/chalk-it/` |
+| Antigravity, GitHub Copilot, Gemini CLI, OpenCode, Windsurf | `.agents/skills/chalk-it/` |
 | Claude app | add `chalk-it.zip` from the [latest release](https://github.com/kirilldodon2-ux/chalk-it/releases/latest) in the skills settings |
 | Other agents with skills | the folder named in their documentation |
 | Local models and anything else | anywhere, then say "Read chalk-it/SKILL.md and follow it" |
