@@ -1,0 +1,43 @@
+// Pages that are not ours: their styles, their late changes, their icons. Every case here once broke a drawing.
+// CASE=ring runs the cases whose name contains "ring".
+const assert = require('node:assert/strict');
+
+const page = ({ css = '', html = '<div id="host" style="width:240px"></div>' }) => `<!doctype html><html lang="en"><meta charset="utf-8">
+<link rel="stylesheet" href="/skills/chalk-it/src/chalk-it.css"><style>body { margin: 60px; color: rgb(10, 20, 30); font: 700 24px/1.4 sans-serif } ${css}</style>${html}`;
+const price = '<p><span id="host">price 10</span></p>', photo = '<p id="box"><img id="host" src="/media/pear.webp" width="160" height="160" alt=""></p>';
+
+// Runs in the page. `ring()` compares the drawing with the marked element: same middle, and a line that goes around it.
+const helpers = `
+  const m = await import('/skills/chalk-it/src/chalk-it.js'), host = document.getElementById('host'), soon = () => new Promise((r) => setTimeout(r, 150));
+  const ring = (el = host) => {
+    const svg = document.querySelector('svg.chalk-it'), box = svg?.getBoundingClientRect(), t = el.getBoundingClientRect();
+    if (!box?.width) return 'no ring';
+    const off = Math.max(Math.abs(box.x + box.width / 2 - t.x - t.width / 2), Math.abs(box.y + box.height / 2 - t.y - t.height / 2)), wider = svg.querySelector('path').getBoundingClientRect().width - t.width;
+    return off < 1.5 && wider > 0 ? 'around' : 'off by ' + Math.round(off) + ', wider by ' + Math.round(wider);
+  };
+  const around = async (el = host) => { const off = m.chalkAround(el, 'ring', { instant: true }); await soon(); return off; };`;
+
+const cases = {
+  'import where there is no page (server, worker)': { want: 'ok', run: `
+    const code = 'import(' + JSON.stringify(location.origin + '/skills/chalk-it/src/chalk-it.js') + ').then(() => postMessage("ok"), (e) => postMessage(e.message))';
+    return new Promise((done) => { new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })), { type: 'module' }).onmessage = (e) => done(e.data); });` },
+};
+
+module.exports = async (browser, url) => {
+  const failed = [];
+  for (const [name, test] of Object.entries(cases)) {
+    if (process.env.CASE && !name.includes(process.env.CASE)) continue;
+    const tab = await browser.newPage({ viewport: { width: 800, height: 600 } }), outside = [], errors = [];
+    tab.on('pageerror', (e) => errors.push(e.message));
+    tab.on('request', (r) => { if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) outside.push(r.url()); });
+    await tab.route('**/host.html', (r) => r.fulfill({ contentType: 'text/html', body: page(test) }));
+    await tab.goto(`${url}host.html`);
+    try {
+      assert.deepEqual(await tab.evaluate(`(async () => { ${helpers} ${test.run} })()`), test.want);
+      assert.deepEqual([errors, outside], [[], []], 'no errors, nothing sent outside');
+      console.log(`  ok    ${name}`);
+    } catch (e) { failed.push(name); console.log(`  FAIL  ${name}: ${e.message.replace(/\s+/g, ' ').slice(0, 230)}`); }
+    await tab.close();
+  }
+  assert.deepEqual(failed, [], 'pages that are not ours');
+};

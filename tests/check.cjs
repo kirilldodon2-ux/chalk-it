@@ -69,6 +69,7 @@ const server = http.createServer((req, res) => {
       await page.close();
     };
     await Promise.all([demo(1440, 900), demo(390, 844), module()]);
+    await require('./hosts.cjs')(browser, url);
     console.log(`chalk-it: all checks passed (${engine || 'chrome'})`);
   } finally { await browser.close(); server.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });

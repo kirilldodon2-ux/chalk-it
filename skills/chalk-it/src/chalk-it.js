@@ -8,7 +8,7 @@
 import { glyphFor, glyphWidth, missingGlyphs } from './glyphs.js';
 import { chalkPixels, textCanvas } from './picture.js';
 const NS = 'http://www.w3.org/2000/svg';
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches; // asked when drawing: a server that loads this file has no matchMedia
 const prefix = `chalk-it-${Math.random().toString(36).slice(2, 8)}`; // two copies of the module on one page
 let defs = null;
 
@@ -79,7 +79,7 @@ function stroke(g, pts, color, w, r, delay, dur, pace) {
 
 function reveal(host, el, instant) {
   host.appendChild(el);
-  if (motion.matches || instant) el.classList.add('drawn', 'instant');
+  if (still() || instant) el.classList.add('drawn', 'instant');
   else requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('drawn')));
   return el;
 }
