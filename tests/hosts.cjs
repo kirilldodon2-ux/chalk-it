@@ -19,6 +19,9 @@ const helpers = `
 
 const cases = {
   'ring on a site with svg { max-width: 100% }': { html: price, css: 'img, svg, video, canvas { display: block; max-width: 100%; max-height: 100% }', want: 'around', run: 'await around(); return ring();' },
+  'ring after the text inside changed': { html: price, css: '#host { display: inline-block; width: 120px }', want: ['around', 1, 0], run: `
+    const off = await around(); host.textContent = 'price 20'; await soon(); const seen = [ring(), document.querySelectorAll('svg.chalk-it').length];
+    off(); host.textContent = 'price 30'; await soon(); return [...seen, document.querySelectorAll('svg.chalk-it').length];` },
   'letters on a site that paints svg paths': { css: '.post svg path { fill: currentColor; stroke: red; stroke-width: 1px }', html: '<div class="post"><div id="host" style="width:240px"></div></div>', want: ['none', 'rgb(1, 2, 3)', '4'], run: `
     const css = getComputedStyle((await m.chalkIt(host, 'open', { color: 'rgb(1, 2, 3)' })).querySelector('path')); return [css.fill, css.stroke, String(parseFloat(css.strokeWidth))];` },
   'cutout on a site that paints svg shapes': { css: 'svg :is(path, rect, circle) { fill: red; stroke: red }', want: ['rgb(255, 255, 255)', 'rgb(0, 0, 0)', 'rgb(1, 2, 3)'], run: `

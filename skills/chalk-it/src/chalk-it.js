@@ -179,17 +179,19 @@ export function chalkAround(target, shape = 'ring', { pad = 12, seed = 7, width 
   if (getComputedStyle(target).position === 'static') target.style.position = 'relative';
   const draw = () => {
     const w = target.offsetWidth, h = target.offsetHeight, now = `${w}x${h}`;
-    if (now === seen || !w || !h) return;
+    if (!w || !h) return;
+    if (now === seen) { if (svg.parentNode !== target) target.append(svg); return; } // new text in the element wipes the mark: put it back
     const again = Boolean(svg);
     seen = now;
     svg?.remove();
     svg = chalkMark(target, { arrow: false, ...options, width, seed, instant: again || options.instant, vb: [w + pad * 2, h + pad * 2],
       lines: SHAPES[shape](w, h, pad, rng(seed)), css: { position: 'absolute', left: `${-pad}px`, top: `${-pad}px`, width: `${w + pad * 2}px`, height: `${h + pad * 2}px`, maxWidth: 'none', maxHeight: 'none', margin: '0' } });
   };
-  const watch = new ResizeObserver(draw);
+  const watch = new ResizeObserver(draw), wiped = new MutationObserver(draw);
   watch.observe(target);
+  wiped.observe(target, { childList: true });
   draw();
-  return function unmount() { watch.disconnect(); svg?.remove(); svg = null; target.style.position = before; };
+  return function unmount() { watch.disconnect(); wiped.disconnect(); svg?.remove(); svg = null; target.style.position = before; };
 }
 
 const DRAWN = new Set(['path', 'line', 'polyline', 'polygon', 'rect', 'circle', 'ellipse']);
